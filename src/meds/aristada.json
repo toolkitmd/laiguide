@@ -21,7 +21,7 @@
               "maxDays": 42,
               "guidance": {
                 "idealSteps": [
-                  "If earlier than the ordered injection interval (typically 28-30 days), please consult \"early administration guidance\".\n\nIf injection is late (beyond 28-30 days): Administer the usual dose as soon as possible. No supplementation required."
+                  "If earlier than the ordered injection interval (typically 28-30 days), please consult \"early administration guidance\".  If injection is due (but less than 6 weeks since last administration), administer the usual dose as soon as possible; no supplemental required\n\nIf injection is late (beyond 28-30 days): Administer the usual dose as soon as possible. No supplementation required."
                 ],
                 "pragmaticVariations": [],
                 "providerNotifications": []
