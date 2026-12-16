@@ -9,7 +9,8 @@
     },
     "early": {
       "daysBeforeDue": 2,
-      "minDays": 21
+      "minDays": 21,
+      "guidanceNote": []
     },
     "late": {
       "variants": [
@@ -20,8 +21,10 @@
               "maxDays": 42,
               "guidance": {
                 "idealSteps": [
-                  "Administer the usual dose as soon as possible. No supplementation required."
-                ]
+                  "If earlier than the ordered injection interval (typically 28-30 days), please consult \"early administration guidance\".\n\nIf injection is late (beyond 28-30 days): Administer the usual dose as soon as possible. No supplementation required."
+                ],
+                "pragmaticVariations": [],
+                "providerNotifications": []
               }
             },
             {
@@ -32,7 +35,8 @@
                 ],
                 "providerNotifications": [
                   "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                ],
+                "pragmaticVariations": []
               }
             },
             {
@@ -43,18 +47,20 @@
                 ],
                 "providerNotifications": [
                   "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                ],
+                "pragmaticVariations": []
               }
             },
             {
               "maxDays": null,
               "guidance": {
                 "idealSteps": [
-                  "Administer the usual dose as soon as possible. Supplement oral aripiprazole for 21 days **OR** Aristada Initio 675 mg IM once (now or within next few days)"
+                  "Please consult a provider"
                 ],
                 "providerNotifications": [
-                  "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                  "Notify provider"
+                ],
+                "pragmaticVariations": []
               }
             }
           ]
@@ -63,11 +69,13 @@
           "key": "662",
           "tiers": [
             {
-              "maxDays": 42,
+              "maxDays": 27,
               "guidance": {
                 "idealSteps": [
                   "The Aristada injection is not yet due. Please consult the guidance on early dosing."
-                ]
+                ],
+                "pragmaticVariations": [],
+                "providerNotifications": []
               }
             },
             {
@@ -75,7 +83,9 @@
               "guidance": {
                 "idealSteps": [
                   "Administer the usual dose as soon as possible. No supplementation required."
-                ]
+                ],
+                "pragmaticVariations": [],
+                "providerNotifications": []
               }
             },
             {
@@ -86,18 +96,20 @@
                 ],
                 "providerNotifications": [
                   "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                ],
+                "pragmaticVariations": []
               }
             },
             {
               "maxDays": null,
               "guidance": {
                 "idealSteps": [
-                  "Administer the usual dose as soon as possible. Supplement oral aripiprazole for 21 days **OR** Aristada Initio 675 mg IM once (now or within next few days)"
+                  "If greater than 12 weeks since last injection but less than 4 months:  \nAdminister the usual dose as soon as possible. Supplement oral aripiprazole for 21 days **OR** Aristada Initio 675 mg IM once (now or within next few days)\n\nIf over 4 months since last injection:  consult provider"
                 ],
                 "providerNotifications": [
-                  "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                  "Notify provider with patient preference for supplementation and to order medications (if less than 4 months); if over 4 months, notify provider for guidance"
+                ],
+                "pragmaticVariations": []
               }
             }
           ]
@@ -110,11 +122,13 @@
           "key": "1064",
           "tiers": [
             {
-              "maxDays": 42,
+              "maxDays": 27,
               "guidance": {
                 "idealSteps": [
                   "The Aristada injection is not yet due. Please consult the guidance on early dosing."
-                ]
+                ],
+                "pragmaticVariations": [],
+                "providerNotifications": []
               }
             },
             {
@@ -122,7 +136,9 @@
               "guidance": {
                 "idealSteps": [
                   "Administer the usual dose as soon as possible. No supplementation required."
-                ]
+                ],
+                "pragmaticVariations": [],
+                "providerNotifications": []
               }
             },
             {
@@ -133,7 +149,8 @@
                 ],
                 "providerNotifications": [
                   "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                ],
+                "pragmaticVariations": []
               }
             },
             {
@@ -144,7 +161,8 @@
                 ],
                 "providerNotifications": [
                   "Notify provider with patient preference for supplementation and to order medications"
-                ]
+                ],
+                "pragmaticVariations": []
               }
             }
           ]
