@@ -1,5 +1,260 @@
 [
   {
+    "timestamp": "2026-12-16T21:38:27.604Z",
+    "email": "rwaters@desc.org",
+    "action": "update",
+    "medKey": "aristada",
+    "displayName": "Aristada (aripiprazole lauroxil)",
+    "changes": [
+      {
+        "path": "guidance.late.variants",
+        "from": "[{\"key\":\"441\",\"tiers\":[{\"maxDays\":42,\"guidance\":{\"idealStep…",
+        "to": "[{\"key\":\"441\",\"tiers\":[{\"maxDays\":42,\"guidance\":{\"idealStep…"
+      }
+    ],
+    "snapshot": {
+      "displayName": "Aristada (aripiprazole lauroxil)",
+      "guidance": {
+        "shared": {
+          "providerNotifications": [
+            "New side effects from recent injection",
+            "New abnormal involuntary movements, excessive sedation, dizziness, agitation, delirium, fever, tachycardia, abnormal blood pressure, or any concerning symptoms"
+          ]
+        },
+        "early": {
+          "daysBeforeDue": 2,
+          "minDays": 21,
+          "guidanceNote": []
+        },
+        "late": {
+          "variants": [
+            {
+              "key": "441",
+              "tiers": [
+                {
+                  "maxDays": 42,
+                  "guidance": {
+                    "idealSteps": [
+                      "If earlier than the ordered injection interval (typically 28-30 days), please consult \"early administration guidance\".\n\nIf injection is late (beyond 28-30 days): Administer the usual dose as soon as possible. No supplementation required."
+                    ],
+                    "pragmaticVariations": [],
+                    "providerNotifications": []
+                  }
+                },
+                {
+                  "maxDays": 49,
+                  "guidance": {
+                    "idealSteps": [
+                      "Administer the usual dose as soon as possible. Supplement oral aripiprazole for 7 days **OR** Aristada Initio 675 mg IM once (now or within next few days)"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider with patient preference for supplementation and to order medications"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                },
+                {
+                  "maxDays": 120,
+                  "guidance": {
+                    "idealSteps": [
+                      "Administer the usual dose as soon as possible. Supplement oral aripiprazole for 21 days **OR** Aristada Initio 675 mg IM once (now or within next few days)"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider with patient preference for supplementation and to order medications"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                },
+                {
+                  "maxDays": null,
+                  "guidance": {
+                    "idealSteps": [
+                      "Please consult a provider"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                }
+              ]
+            },
+            {
+              "key": "662",
+              "tiers": [
+                {
+                  "maxDays": 27,
+                  "guidance": {
+                    "idealSteps": [
+                      "The Aristada injection is not yet due. Please consult the guidance on early dosing."
+                    ],
+                    "pragmaticVariations": [],
+                    "providerNotifications": []
+                  }
+                },
+                {
+                  "maxDays": 56,
+                  "guidance": {
+                    "idealSteps": [
+                      "Administer the usual dose as soon as possible if it is due (for the 882 mg injection, please check if the injection was intended to be ordered every 6 weeks; if so, do not administer before 5.5 weeks without talking with a provider). No supplementation required."
+                    ],
+                    "pragmaticVariations": [],
+                    "providerNotifications": []
+                  }
+                },
+                {
+                  "maxDays": 84,
+                  "guidance": {
+                    "idealSteps": [
+                      "Administer the usual dose as soon as possible. Supplement oral aripiprazole for 7 days **OR** Aristada Initio 675 mg IM once (now or within next few days)"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider with patient preference for supplementation and to order medications"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                },
+                {
+                  "maxDays": null,
+                  "guidance": {
+                    "idealSteps": [
+                      "If greater than 12 weeks since last injection but less than 4 months:  \nAdminister the usual dose as soon as possible. Supplement oral aripiprazole for 21 days **OR** Aristada Initio 675 mg IM once (now or within next few days)\n\nIf over 4 months since last injection:  consult provider"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider with patient preference for supplementation and to order medications (if less than 4 months); if over 4 months, notify provider for guidance"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                }
+              ]
+            },
+            {
+              "key": "882",
+              "sameAs": "662"
+            },
+            {
+              "key": "1064",
+              "tiers": [
+                {
+                  "maxDays": 53,
+                  "guidance": {
+                    "idealSteps": [
+                      "The Aristada injection is not yet due. Please consult the guidance on early dosing or talk with a provider"
+                    ],
+                    "pragmaticVariations": [],
+                    "providerNotifications": []
+                  }
+                },
+                {
+                  "maxDays": 70,
+                  "guidance": {
+                    "idealSteps": [
+                      "Administer the usual dose as soon as possible. No supplementation required."
+                    ],
+                    "pragmaticVariations": [],
+                    "providerNotifications": []
+                  }
+                },
+                {
+                  "maxDays": 84,
+                  "guidance": {
+                    "idealSteps": [
+                      "Administer the usual dose as soon as possible. Supplement oral aripiprazole for 7 days **OR** Aristada Initio 675 mg IM once (now or within next few days)"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider with patient preference for supplementation and to order medications"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                },
+                {
+                  "maxDays": null,
+                  "guidance": {
+                    "idealSteps": [
+                      "If greater than 12 weeks since last injection but less than 4 months:  \nAdminister the usual dose as soon as possible. Supplement oral aripiprazole for 21 days **OR** Aristada Initio 675 mg IM once (now or within next few days)\n\nIf over 4 months since last injection:  consult provider"
+                    ],
+                    "providerNotifications": [
+                      "Notify provider with patient preference for supplementation and to order medications (if less than 4 months); if over 4 months, notify provider for guidance"
+                    ],
+                    "pragmaticVariations": []
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "optgroupLabel": "Antipsychotics",
+      "formGroupsSpec": [
+        {
+          "groupId": "aristada-fields",
+          "fields": [
+            {
+              "type": "date",
+              "id": "last-aristada",
+              "label": "Date of last Aristada injection"
+            },
+            {
+              "type": "select",
+              "id": "aristada-dose",
+              "label": "Dose of last Aristada injection",
+              "placeholder": "Select dose...",
+              "options": [
+                {
+                  "value": "441",
+                  "label": "441 mg"
+                },
+                {
+                  "value": "662",
+                  "label": "662 mg"
+                },
+                {
+                  "value": "882",
+                  "label": "882 mg"
+                },
+                {
+                  "value": "1064",
+                  "label": "1064 mg"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "lateSpec": {
+        "requiredFields": [
+          {
+            "id": "last-aristada",
+            "message": "Please enter the date of last Aristada injection."
+          },
+          {
+            "id": "aristada-dose",
+            "message": "Please select the dose of last Aristada injection."
+          }
+        ],
+        "dateField": "last-aristada",
+        "paramKey": "dose",
+        "paramField": "aristada-dose",
+        "infoRows": [
+          {
+            "label": "Date of last injection:",
+            "field": "last-aristada",
+            "format": "date"
+          },
+          {
+            "label": "Dose of last injection:",
+            "field": "aristada-dose",
+            "format": "option-label"
+          },
+          {
+            "label": "Time since last injection:",
+            "format": "days-weeks"
+          }
+        ]
+      }
+    }
+  },
+  {
     "timestamp": "2026-12-16T21:33:03.014Z",
     "email": "rwaters@desc.org",
     "action": "update",
