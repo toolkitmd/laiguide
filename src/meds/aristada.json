@@ -82,7 +82,7 @@
               "maxDays": 56,
               "guidance": {
                 "idealSteps": [
-                  "Administer the usual dose as soon as possible if it is due (for the 882 mg injection, please check if the injection was intended to be ordered every 6 weeks; if so, do not administer before 5.5 weeks without talking with a provider). No supplementation required."
+                  "Administer the usual dose as soon as possible. No supplementation required."
                 ],
                 "pragmaticVariations": [],
                 "providerNotifications": []
@@ -125,7 +125,7 @@
               "maxDays": 53,
               "guidance": {
                 "idealSteps": [
-                  "The Aristada injection is not yet due. Please consult the guidance on early dosing or talk with a provider"
+                  "The Aristada injection is not yet due. Please consult the guidance on early dosing."
                 ],
                 "pragmaticVariations": [],
                 "providerNotifications": []
