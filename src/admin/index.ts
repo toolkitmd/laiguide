@@ -4,7 +4,16 @@ import { createGitHubStore } from '../services/github/store';
 import { createLocalStore } from './localStore';
 import { getSession, setSession, clearSession, sha256 } from './session';
 import { REQUIRED_EMAIL_VALUE, ACCESS_CODE_HASH, GITHUB_OWNER, GITHUB_REPO } from './config';
-import { renderForm, collectFormData, renderDefinitionsForm } from './forms/index';
+import {
+    renderForm,
+    collectFormData,
+    renderDefinitionsForm,
+    getActiveTabLabel,
+    addWindow,
+    removeWindow,
+    addDoseRule,
+    removeDoseRule,
+} from './forms/index';
 import { validateMedJson } from './validate';
 import { diffMed } from './diffMed';
 import type { MedDataStore } from '../services/interfaces';
@@ -24,7 +33,10 @@ function isDefinitionsData(data: Record<string, unknown>): boolean {
 // It holds the XOR-encoded PAT so the token is never baked into the build itself.
 const _enc = (window as unknown as Record<string, string>).__ADMIN_TOKEN__ ?? '';
 const GITHUB_TOKEN = _enc
-    ? atob(_enc).split('').map((c) => String.fromCharCode(c.charCodeAt(0) ^ 0x5a)).join('')
+    ? atob(_enc)
+          .split('')
+          .map((c) => String.fromCharCode(c.charCodeAt(0) ^ 0x5a))
+          .join('')
     : '';
 const store: MedDataStore = GITHUB_TOKEN
     ? createGitHubStore(GITHUB_OWNER, GITHUB_REPO, GITHUB_TOKEN)
@@ -317,7 +329,12 @@ saveBtn.addEventListener('click', async () => {
                 snapshot: result.data,
             });
         }
-        showStatus(GITHUB_TOKEN ? `✓ Saved "${key}" — changes will take effect in ~5 mins` : `✓ Saved "${key}" (local only)`, true);
+        showStatus(
+            GITHUB_TOKEN
+                ? `✓ Saved "${key}" — changes will take effect in ~5 mins`
+                : `✓ Saved "${key}" (local only)`,
+            true,
+        );
         deployStatus.textContent = '';
     } catch (err: unknown) {
         showStatus(err instanceof Error ? err.message : 'Save failed.', false);
@@ -355,6 +372,71 @@ deleteBtn.addEventListener('click', async () => {
 
 // ── Form event listeners ──────────────────────────────────────────────────────
 
+/**
+ * Collects the form, applies a structural change, and redraws the form on the
+ * same tab and scroll position. Nothing is saved until the admin presses Save.
+ */
+function applyStructureChange(
+    label: string,
+    change: (collected: RawMedJson) => RawMedJson,
+    focusSelector?: (collected: RawMedJson) => string | undefined,
+): void {
+    try {
+        if (!currentMedData) return;
+        const collected = collectFormData(formEditorEl, currentMedData) as RawMedJson;
+        const next = change(collected);
+        const tab = getActiveTabLabel(formEditorEl);
+        const scrollY = window.scrollY;
+        currentMedData = next;
+        renderForm(formEditorEl, next, existingGroups, tab);
+        window.scrollTo(0, scrollY);
+        const sel = focusSelector?.(next);
+        if (sel) {
+            const el = formEditorEl.querySelector<HTMLElement>(sel);
+            el?.closest('.tier-block')?.classList.remove('collapsed');
+            el?.focus();
+        }
+    } catch (err: unknown) {
+        console.error(`[${label}] failed:`, err);
+        showStatus(err instanceof Error ? err.message : `Could not ${label}.`, false);
+    }
+}
+
+formEditorEl.addEventListener('addwindow', (e) => {
+    const { variantIdx } = (e as CustomEvent<{ variantIdx: number }>).detail;
+    let added = -1;
+    applyStructureChange(
+        'add window',
+        (d) => {
+            const r = addWindow(d, variantIdx);
+            added = r.tierIdx;
+            return r.data;
+        },
+        () => `input[data-path="guidance.late.variants.${variantIdx}.tiers.${added}.maxDays"]`,
+    );
+});
+
+formEditorEl.addEventListener('removewindow', (e) => {
+    const { variantIdx, tierIdx } = (e as CustomEvent<{ variantIdx: number; tierIdx: number }>)
+        .detail;
+    applyStructureChange('remove window', (d) => removeWindow(d, variantIdx, tierIdx));
+});
+
+formEditorEl.addEventListener('adddoserule', (e) => {
+    const { variantIdx, tierIdx } = (e as CustomEvent<{ variantIdx: number; tierIdx: number }>)
+        .detail;
+    applyStructureChange('add dose rule', (d) => addDoseRule(d, variantIdx, tierIdx));
+});
+
+formEditorEl.addEventListener('removedoserule', (e) => {
+    const { variantIdx, tierIdx, ruleIdx } = (
+        e as CustomEvent<{ variantIdx: number; tierIdx: number; ruleIdx: number }>
+    ).detail;
+    applyStructureChange('remove dose rule', (d) =>
+        removeDoseRule(d, variantIdx, tierIdx, ruleIdx),
+    );
+});
+
 formEditorEl.addEventListener('addscenario', () => {
     try {
         if (!currentMedData) return;
@@ -364,7 +446,7 @@ formEditorEl.addEventListener('addscenario', () => {
             tiers: [{ maxDays: null, guidance: { idealSteps: [''] } }],
         });
         currentMedData = collected;
-        renderForm(formEditorEl, collected);
+        renderForm(formEditorEl, collected, existingGroups, getActiveTabLabel(formEditorEl));
     } catch (err: unknown) {
         console.error('[addscenario] Failed to add scenario:', err);
     }
@@ -377,7 +459,7 @@ formEditorEl.addEventListener('removescenario', (e) => {
         const collected = collectFormData(formEditorEl, currentMedData) as RawMedJson;
         collected.guidance.late.variants.splice(variantIdx, 1);
         currentMedData = collected;
-        renderForm(formEditorEl, collected);
+        renderForm(formEditorEl, collected, existingGroups, getActiveTabLabel(formEditorEl));
     } catch (err: unknown) {
         console.error('[removescenario] Failed to remove scenario:', err);
     }
@@ -389,7 +471,8 @@ formEditorEl.addEventListener('addbooster', () => {
         const collected = collectFormData(formEditorEl, currentMedData) as RawMedJson;
         collected.guidance.booster = { idealSteps: [''] };
         currentMedData = collected;
-        renderForm(formEditorEl, collected);
+        // Open the new Booster Guidance tab so the admin sees what was added.
+        renderForm(formEditorEl, collected, existingGroups, 'Booster Guidance');
     } catch (err: unknown) {
         console.error('[addbooster] Failed to add booster guidance:', err);
     }
@@ -401,7 +484,7 @@ formEditorEl.addEventListener('removebooster', () => {
         const collected = collectFormData(formEditorEl, currentMedData) as RawMedJson;
         delete collected.guidance.booster;
         currentMedData = collected;
-        renderForm(formEditorEl, collected);
+        renderForm(formEditorEl, collected, existingGroups, getActiveTabLabel(formEditorEl));
     } catch (err: unknown) {
         console.error('[removebooster] Failed to remove booster guidance:', err);
     }

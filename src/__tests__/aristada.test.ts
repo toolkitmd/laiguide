@@ -8,7 +8,7 @@ function getAristadaGuidance(days: number, dose: string): GuidanceResult {
 }
 
 describe('getAristadaGuidance', () => {
-    it('≤42 days for 662: not yet due', () => {
+    it('≤27 days for 662: not yet due', () => {
         const r = getAristadaGuidance(10, '662');
         expect(r.idealSteps.some((s) => s.includes('not yet due'))).toBe(true);
     });
@@ -58,7 +58,7 @@ describe('getAristadaGuidance', () => {
     });
 
     describe('662 mg dose', () => {
-        it('29\u201356 days: no supplementation', () => {
+        it('28\u201356 days: no supplementation', () => {
             const r = getAristadaGuidance(50, '662');
             expect(r.idealSteps.some((s) => s.includes('No supplementation required'))).toBe(true);
         });
@@ -73,14 +73,14 @@ describe('getAristadaGuidance', () => {
             expect(r.idealSteps.some((s) => s.includes('21 days'))).toBe(true);
         });
 
-        it('exact tier boundaries (not-due: \u226442; maxDays: 56, 84, \u221e)', () => {
-            // day 42 \u2192 not yet due (maxDays:42)
+        it('exact tier boundaries (not-due: \u226427; maxDays: 56, 84, \u221e)', () => {
+            // day 27 \u2192 not yet due (maxDays:27)
             expect(
-                getAristadaGuidance(42, '662').idealSteps.some((s) => s.includes('not yet due')),
+                getAristadaGuidance(27, '662').idealSteps.some((s) => s.includes('not yet due')),
             ).toBe(true);
-            // day 43 \u2192 no supplementation (maxDays:56)
+            // day 28 \u2192 no supplementation (maxDays:56)
             expect(
-                getAristadaGuidance(43, '662').idealSteps.some((s) =>
+                getAristadaGuidance(28, '662').idealSteps.some((s) =>
                     s.includes('No supplementation required'),
                 ),
             ).toBe(true);
@@ -106,7 +106,7 @@ describe('getAristadaGuidance', () => {
     });
 
     describe('882 mg dose (same thresholds as 662)', () => {
-        it('29\u201356 days: no supplementation', () => {
+        it('28\u201356 days: no supplementation', () => {
             const r = getAristadaGuidance(50, '882');
             expect(r.idealSteps.some((s) => s.includes('No supplementation required'))).toBe(true);
         });
@@ -139,7 +139,7 @@ describe('getAristadaGuidance', () => {
     });
 
     describe('1064 mg dose', () => {
-        it('29\u201370 days: no supplementation', () => {
+        it('54\u201370 days: no supplementation', () => {
             const r = getAristadaGuidance(60, '1064');
             expect(r.idealSteps.some((s) => s.includes('No supplementation required'))).toBe(true);
         });
@@ -154,14 +154,14 @@ describe('getAristadaGuidance', () => {
             expect(r.idealSteps.some((s) => s.includes('21 days'))).toBe(true);
         });
 
-        it('exact tier boundaries (not-due: \u226442; maxDays: 70, 84, \u221e)', () => {
-            // day 42 \u2192 not yet due (maxDays:42)
+        it('exact tier boundaries (not-due: \u226453; maxDays: 70, 84, \u221e)', () => {
+            // day 53 \u2192 not yet due (maxDays:53)
             expect(
-                getAristadaGuidance(42, '1064').idealSteps.some((s) => s.includes('not yet due')),
+                getAristadaGuidance(53, '1064').idealSteps.some((s) => s.includes('not yet due')),
             ).toBe(true);
-            // day 43 \u2192 no supplementation (maxDays:70)
+            // day 54 \u2192 no supplementation (maxDays:70)
             expect(
-                getAristadaGuidance(43, '1064').idealSteps.some((s) =>
+                getAristadaGuidance(54, '1064').idealSteps.some((s) =>
                     s.includes('No supplementation required'),
                 ),
             ).toBe(true);
@@ -222,9 +222,9 @@ describe('getAristadaGuidance', () => {
             ).toBe(true);
         });
 
-        it('662 mg: day 42 \u2192 not yet due, day 56 \u2192 no supp, day 57 \u2192 7-day, day 85 \u2192 21-day', () => {
-            const p42 = entry.buildLateParams({
-                'last-aristada': localDaysAgo(42),
+        it('662 mg: day 27 \u2192 not yet due, day 56 \u2192 no supp, day 57 \u2192 7-day, day 85 \u2192 21-day', () => {
+            const p27 = entry.buildLateParams({
+                'last-aristada': localDaysAgo(27),
                 'aristada-dose': '662',
             });
             const p56 = entry.buildLateParams({
@@ -240,7 +240,7 @@ describe('getAristadaGuidance', () => {
                 'aristada-dose': '662',
             });
             expect(
-                (entry.getLateGuidance(p42) as GuidanceResult).idealSteps.some((s) =>
+                (entry.getLateGuidance(p27) as GuidanceResult).idealSteps.some((s) =>
                     s.includes('not yet due'),
                 ),
             ).toBe(true);
