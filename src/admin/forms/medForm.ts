@@ -17,8 +17,30 @@ import {
 } from './helpers';
 import { enableDrag, refreshDragHandles } from './dragDrop';
 
+/** Header text for a window. A window with no ceiling that is not last has not been filled in yet. */
+function tierLabel(maxDays: number | null, tierIdx: number, isLast: boolean): string {
+    const desc =
+        maxDays != null && !isNaN(maxDays)
+            ? `within ${maxDays} days overdue`
+            : isLast
+              ? 'beyond all time windows'
+              : 'enter a Days Overdue Ceiling';
+    return `Window ${tierIdx + 1}: ${desc}`;
+}
+
+/** Reads the scenario and window position of an element from its window's data-path. */
+function tierPosition(el: HTMLElement): { variantIdx: number; tierIdx: number } | null {
+    const tierBlock = el.closest<HTMLElement>('.tier-block');
+    const pathNode = tierBlock?.querySelector<HTMLElement>(
+        '[data-path^="guidance.late.variants."]',
+    );
+    const m = pathNode?.dataset.path?.match(/^guidance\.late\.variants\.(\d+)\.tiers\.(\d+)/);
+    return m ? { variantIdx: Number(m[1]), tierIdx: Number(m[2]) } : null;
+}
+
 function reindexTierPaths(variantBlock: HTMLElement, variantIdx: number): void {
-    variantBlock.querySelectorAll<HTMLElement>('.tier-block').forEach((tierBlock, tierIdx) => {
+    const tierBlocks = variantBlock.querySelectorAll<HTMLElement>('.tier-block');
+    tierBlocks.forEach((tierBlock, tierIdx) => {
         const newPrefix = `guidance.late.variants.${variantIdx}.tiers.${tierIdx}`;
         tierBlock.querySelectorAll<HTMLElement>('[data-path]').forEach((node) => {
             node.dataset.path = node.dataset.path!.replace(
@@ -31,12 +53,10 @@ function reindexTierPaths(variantBlock: HTMLElement, variantIdx: number): void {
             maxDaysInput?.value !== '' && maxDaysInput?.value != null
                 ? Number(maxDaysInput.value)
                 : null;
-        const desc =
-            maxDays != null && !isNaN(maxDays)
-                ? `within ${maxDays} days overdue`
-                : 'beyond all time windows';
         const labelSpan = tierBlock.querySelector<HTMLElement>('.tier-label-text');
-        if (labelSpan) labelSpan.textContent = `Window ${tierIdx + 1}: ${desc}`;
+        if (labelSpan) {
+            labelSpan.textContent = tierLabel(maxDays, tierIdx, tierIdx === tierBlocks.length - 1);
+        }
     });
 }
 
@@ -65,12 +85,40 @@ function appendGuidanceFields(
     );
 }
 
-function renderDoseRule(rule: RawDoseRule, path: string, ruleIdx: number): HTMLDivElement {
+function renderDoseRule(
+    rule: RawDoseRule,
+    path: string,
+    ruleIdx: number,
+    ruleCount: number,
+): HTMLDivElement {
     const block = createEl('div', { class: 'dose-rule-block' });
+    const doses = (rule.doses ?? []).filter((d) => d.trim());
     const header = createEl('div', { class: 'dose-rule-header' }, [
         createEl('span', { class: 'chevron', textContent: '▼' }),
-        createEl('span', { textContent: `Dose Rule ${ruleIdx + 1}: ${rule.doses.join(', ')} mg` }),
+        createEl('span', {
+            class: 'header-label',
+            textContent: doses.length
+                ? `Dose Rule ${ruleIdx + 1}: ${doses.join(', ')} mg`
+                : `Dose Rule ${ruleIdx + 1}: enter doses`,
+        }),
     ]);
+    if (ruleCount > 1) {
+        const removeBtn = createEl('button', {
+            class: 'remove-scenario-btn remove-small-btn',
+            type: 'button',
+            textContent: '✕ Remove',
+            title: 'Remove this dose rule',
+        });
+        removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const pos = tierPosition(block);
+            if (!pos) return;
+            block.dispatchEvent(
+                new CustomEvent('removedoserule', { bubbles: true, detail: { ...pos, ruleIdx } }),
+            );
+        });
+        header.append(removeBtn);
+    }
     header.addEventListener('click', () => block.classList.toggle('collapsed'));
     const body = createEl('div', { class: 'dose-rule-body' });
 
@@ -81,9 +129,12 @@ function renderDoseRule(rule: RawDoseRule, path: string, ruleIdx: number): HTMLD
     return block;
 }
 
-function renderTier(tier: RawTier, variantIdx: number, tierIdx: number): HTMLDivElement {
-    const label =
-        tier.maxDays != null ? `within ${tier.maxDays} days overdue` : 'beyond all time windows';
+function renderTier(
+    tier: RawTier,
+    variantIdx: number,
+    tierIdx: number,
+    tierCount: number,
+): HTMLDivElement {
     const block = createEl('div', { class: 'tier-block', draggable: 'true' });
     const handle = createEl('span', {
         class: 'drag-handle',
@@ -94,10 +145,25 @@ function renderTier(tier: RawTier, variantIdx: number, tierIdx: number): HTMLDiv
         handle,
         createEl('span', { class: 'chevron', textContent: '▼' }),
         createEl('span', {
-            class: 'tier-label-text',
-            textContent: `Window ${tierIdx + 1}: ${label}`,
+            class: 'tier-label-text header-label',
+            textContent: tierLabel(tier.maxDays, tierIdx, tierIdx === tierCount - 1),
         }),
     ]);
+    if (tierCount > 1) {
+        const removeBtn = createEl('button', {
+            class: 'remove-scenario-btn remove-small-btn',
+            type: 'button',
+            textContent: '✕ Remove',
+            title: 'Remove this window',
+        });
+        removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const pos = tierPosition(block);
+            if (!pos) return;
+            block.dispatchEvent(new CustomEvent('removewindow', { bubbles: true, detail: pos }));
+        });
+        header.append(removeBtn);
+    }
     header.addEventListener('click', () => block.classList.toggle('collapsed'));
     const body = createEl('div', { class: 'tier-body' });
 
@@ -113,8 +179,21 @@ function renderTier(tier: RawTier, variantIdx: number, tierIdx: number): HTMLDiv
             createEl('div', { class: 'dose-rules-label', textContent: 'Guidance by Dose' }),
         );
         for (let i = 0; i < rules.length; i++) {
-            rulesContainer.append(renderDoseRule(rules[i], `${path}.guidanceByDoseRules.${i}`, i));
+            rulesContainer.append(
+                renderDoseRule(rules[i], `${path}.guidanceByDoseRules.${i}`, i, rules.length),
+            );
         }
+        const addRuleBtn = createEl('button', {
+            class: 'add-item-btn add-dose-rule-btn',
+            type: 'button',
+            textContent: '+ Add Dose Rule',
+        });
+        addRuleBtn.addEventListener('click', () => {
+            const pos = tierPosition(block);
+            if (!pos) return;
+            block.dispatchEvent(new CustomEvent('adddoserule', { bubbles: true, detail: pos }));
+        });
+        rulesContainer.append(addRuleBtn);
         body.append(rulesContainer);
     } else {
         appendGuidanceFields(body, tier.guidance, `${path}.guidance`);
@@ -193,10 +272,21 @@ function renderVariant(variant: RawVariant, idx: number): HTMLDivElement {
 
     const tiers = variant.tiers ?? [];
     for (let i = 0; i < tiers.length; i++) {
-        block.append(renderTier(tiers[i], idx, i));
+        block.append(renderTier(tiers[i], idx, i, tiers.length));
     }
     enableDrag(block, '.tier-block', () => reindexTierPaths(block, idx));
     refreshDragHandles(block, '.tier-block');
+    const addWindowBtn = createEl('button', {
+        class: 'add-item-btn add-window-btn',
+        type: 'button',
+        textContent: '+ Add Window',
+    });
+    addWindowBtn.addEventListener('click', () => {
+        block.dispatchEvent(
+            new CustomEvent('addwindow', { bubbles: true, detail: { variantIdx: idx } }),
+        );
+    });
+    block.append(addWindowBtn);
     return block;
 }
 
@@ -337,10 +427,16 @@ const GUIDANCE_TAB_MAP: Record<
     booster: { label: 'Booster Guidance', build: buildBoosterPanel },
 };
 
+/** Label of the form tab currently shown, so a re-render can stay on it. */
+export function getActiveTabLabel(container: HTMLElement): string | undefined {
+    return container.querySelector<HTMLElement>('.form-tab-btn.active')?.textContent ?? undefined;
+}
+
 export function renderForm(
     container: HTMLDivElement,
     data: RawMedJson,
     existingGroups: string[] = [],
+    activeTabLabel?: string,
 ): void {
     container.innerHTML = '';
 
@@ -385,5 +481,6 @@ export function renderForm(
         container.append(panel);
     });
 
-    activateTab(0);
+    const keepIdx = activeTabLabel ? tabDefs.findIndex((t) => t.label === activeTabLabel) : -1;
+    activateTab(keepIdx >= 0 ? keepIdx : 0);
 }

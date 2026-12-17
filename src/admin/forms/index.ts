@@ -8,5 +8,6 @@ export {
     collectFormData,
 } from './helpers';
 export { enableDrag, refreshDragHandles } from './dragDrop';
-export { renderForm } from './medForm';
+export { renderForm, getActiveTabLabel } from './medForm';
+export { addWindow, removeWindow, addDoseRule, removeDoseRule } from './structure';
 export { reindexDefinitionPaths, renderDefinitionsForm } from './definitionsForm';
